@@ -143,6 +143,10 @@ async function loadVisibleMenus() {
     const response = await apiFetch('/api/menus', {
       headers: { Authorization: `Bearer ${token.value ?? ''}` },
     })
+    if (response.status === 401) {
+      signOut()
+      return
+    }
     if (!response.ok) throw new Error(`Menu configuration could not be loaded (HTTP ${response.status}).`)
     managedMenus.value = await response.json() as MenuItem[]
   } catch (exception) {

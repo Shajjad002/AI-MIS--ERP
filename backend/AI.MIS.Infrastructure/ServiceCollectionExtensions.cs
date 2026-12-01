@@ -12,6 +12,7 @@ using AI.MIS.Infrastructure.Rag;
 using AI.MIS.Application.Menus;
 using AI.MIS.Infrastructure.Menus;
 using AI.MIS.Infrastructure.MISReport;
+using AI.MIS.Infrastructure.Repositories;
 using AI.MIS.Application.ExcelImports;
 using AI.MIS.Infrastructure.ExcelImports;
 using AI.MIS.Domain.Entities;
@@ -73,6 +74,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IMISReportService, MISReportService>();
         services.AddScoped<IDayInformationService, DayInformationService>();
         services.AddScoped<IProgramService, ProgramService>();
+        services.AddScoped<IBranchInfoService, BranchSevice>();
+        services.AddScoped<ILoanProductMappingService, LoanProductMappingService>();
+        services.AddScoped<IShaktiSectorRepository, SqlShaktiSectorRepository>();
         services.AddScoped<IExcelImportStore, SqlExcelImportStore>();
         services.AddScoped<ILoanProposalService, LoanProposalService>();
         services.AddScoped<UserSession>();

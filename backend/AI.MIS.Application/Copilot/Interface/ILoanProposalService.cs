@@ -12,5 +12,6 @@ namespace AI.MIS.Application.Copilot.Interface
     public interface ILoanProposalService : IBaseService<LoanProposal>
     {
         Task<IList<LoanProposalSearchSP>> GetLoanProposalSummaryList(LoanProposalSearchModel viewModel);
+        Task<IList<ShaktiSector>> GetShaktiSectorList();
     }
 }
