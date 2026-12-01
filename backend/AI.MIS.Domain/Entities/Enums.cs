@@ -77,7 +77,18 @@ public enum LoanProposalStatus
     [Description("Expired")]
     Expired
 };
-
+public enum LoanAccountStatus
+{
+    Open,
+    Closed,
+    Disbursed,
+    Expired,
+    Waived,
+    WriteOff,
+    Transferred,
+    TimeExtented,
+    WrittenOffClosed
+};
 public enum DepositProposalStatus
 {
     [Description("Pending")]

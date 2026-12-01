@@ -10,4 +10,5 @@ public enum MISSPEnum
     USP_Portfolio,
     USP_GetWorkstationDayStatus,
     USP_GetLoanProposalSearchList,
+    USP_GetMappingLoanProductList,
 }
