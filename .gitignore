@@ -20,3 +20,4 @@ frontend/tsconfig.tsbuildinfo
 .env
 .env.*
 !.env.example
+**/appsettings.json
