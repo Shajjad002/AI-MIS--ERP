@@ -5,6 +5,7 @@ import { apiFetch } from '../config/api'
 const props = defineProps<{ userName: string | null }>()
 const emit = defineEmits<{ openVisualization: [] }>()
 const chartMode = ref('line')
+const activeDisbursementIndex = ref<number | null>(null)
 
 type PortfolioRow = {
   branch?: string
@@ -88,6 +89,7 @@ async function loadDashboard() {
   dashboardError.value = ''
   dailyDisbursementError.value = ''
   dailyDisbursementSeries.value = []
+  activeDisbursementIndex.value = null
 
   let dates: string[] = []
 
@@ -300,6 +302,24 @@ function disbursementPoint(value: number, index: number) {
   const y = chartPlot.top + chartPlot.height * (1 - value / chartMaximum.value)
   return { x, y }
 }
+const activeDisbursement = computed(() => {
+  const index = activeDisbursementIndex.value
+  const item = index === null ? undefined : dailyDisbursementSeries.value[index]
+  if (!item || index === null) return null
+  return { ...item, point: disbursementPoint(item.value, index) }
+})
+const disbursementTooltipStyle = computed(() => {
+  const point = activeDisbursement.value?.point
+  if (!point) return undefined
+  return {
+    left: `clamp(7.5rem, ${point.x / 710 * 100}%, calc(100% - 7.5rem))`,
+    top: `${Math.max(125, point.y / 240 * 268)}px`,
+  }
+})
+const formatTooltipAmount = (value: number) => `৳ ${new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+}).format(value)}`
 const disbursementLinePath = computed(() => disbursementValues.value.map((value, index) => {
   const point = disbursementPoint(value, index)
   return `${index === 0 ? 'M' : 'L'}${point.x.toFixed(1)},${point.y.toFixed(1)}`
@@ -434,11 +454,11 @@ const donutSegments = computed(() => {
           <div class="chart-legend" aria-hidden="true">
             <span><i class="legend-dot disbursement-dot" />Daily disbursement (BDT)</span>
           </div>
-          <div v-if="dailyDisbursementSeries.length" class="chart-surface" :class="`chart-mode-${chartMode}`" role="img" aria-label="Daily disbursement chart">
+          <div v-if="dailyDisbursementSeries.length" class="chart-surface" :class="`chart-mode-${chartMode}`" role="group" aria-label="Daily disbursement chart" @mouseleave="activeDisbursementIndex = null">
             <div class="chart-y-labels" aria-hidden="true">
               <span v-for="(label, index) in chartAxisLabels" :key="index">{{ label }}</span>
             </div>
-            <svg class="disbursement-plot" viewBox="0 0 710 240" preserveAspectRatio="none" aria-hidden="true">
+            <svg class="disbursement-plot" viewBox="0 0 710 240" preserveAspectRatio="none">
               <defs>
                 <linearGradient id="disbursement-area-fill" x1="0" x2="0" y1="0" y2="1">
                   <stop offset="0%" stop-color="#f97316" stop-opacity=".2" />
@@ -448,16 +468,50 @@ const donutSegments = computed(() => {
               <g class="plot-grid">
                 <line v-for="fraction in [1, 0.75, 0.5, 0.25, 0]" :key="fraction" x1="42" :y1="12 + 204 * (1 - fraction)" x2="692" :y2="12 + 204 * (1 - fraction)" />
               </g>
+              <line
+                v-if="activeDisbursement"
+                class="disbursement-hover-line"
+                :x1="activeDisbursement.point.x"
+                :y1="chartPlot.top"
+                :x2="activeDisbursement.point.x"
+                :y2="chartPlot.top + chartPlot.height"
+              />
               <path v-if="chartMode === 'area'" :d="disbursementAreaPath" fill="url(#disbursement-area-fill)" />
               <path :d="disbursementLinePath" class="disbursement-line" />
               <circle
                 v-for="(value, index) in disbursementValues"
-                :key="index"
+                :key="`hit-${index}`"
+                :cx="disbursementPoint(value, index).x"
+                :cy="disbursementPoint(value, index).y"
+                r="10"
+                class="disbursement-hit-target"
+                role="button"
+                tabindex="0"
+                :aria-label="`${dailyDisbursementSeries[index].label} disbursement: ${formatTooltipAmount(value)}`"
+                :aria-describedby="activeDisbursementIndex === index ? 'disbursement-tooltip' : undefined"
+                @mouseenter="activeDisbursementIndex = index"
+                @focus="activeDisbursementIndex = index"
+                @blur="activeDisbursementIndex = null"
+              />
+              <circle
+                v-for="(value, index) in disbursementValues"
+                :key="`point-${index}`"
                 :cx="disbursementPoint(value, index).x"
                 :cy="disbursementPoint(value, index).y"
                 r="3.2"
+                class="disbursement-visible-point"
               />
             </svg>
+            <div
+              v-if="activeDisbursement"
+              id="disbursement-tooltip"
+              class="disbursement-tooltip"
+              role="tooltip"
+              :style="disbursementTooltipStyle"
+            >
+              <strong>{{ activeDisbursement.date }}</strong>
+              <span>disbursement: {{ formatTooltipAmount(activeDisbursement.value) }}</span>
+            </div>
             <div class="chart-labels">
               <span v-for="label in chartLabels" :key="label">{{ label }}</span>
             </div>

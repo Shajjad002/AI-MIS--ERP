@@ -91,7 +91,7 @@ const criteria = ref({
   proposalCreateDateFrom: defaultProposalDateRange.from,
   proposalCreateDateTo: defaultProposalDateRange.to,
 })
-const knownStatuses = ['Approved', 'In review', 'Documents pending', 'Declined']
+const knownStatuses = ['Approved','Rejected', 'Pending']
 const statuses = computed(() => {
   const uniqueStatuses = new Map<string, string>()
   knownStatuses.forEach(status => uniqueStatuses.set(status.toLowerCase(), status))
@@ -283,7 +283,7 @@ function riskLabel(score: number | null) {
 
 function statusClass(status: string) {
   const normalized = status.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-  return ['approved', 'in-review', 'documents-pending', 'declined'].includes(normalized) ? normalized : 'other'
+  return ['approved'].includes(normalized) ? normalized : 'other'
 }
 
 onMounted(() => { void loadInitialValues() })

@@ -471,6 +471,57 @@
   stroke-width: 1;
 }
 
+.page-dashboard .disbursement-hover-line {
+  pointer-events: none;
+  stroke: rgba(148, 163, 184, .55);
+  stroke-dasharray: 3 3;
+  stroke-width: 1;
+}
+
+.page-dashboard .disbursement-plot .disbursement-hit-target {
+  cursor: crosshair;
+  fill: transparent;
+  pointer-events: all;
+  stroke: transparent;
+  stroke-width: 1;
+}
+
+.page-dashboard .disbursement-plot .disbursement-hit-target:focus {
+  outline: none;
+  stroke: rgba(255, 255, 255, .6);
+  stroke-width: 2;
+}
+
+.page-dashboard .disbursement-plot .disbursement-visible-point {
+  pointer-events: none;
+}
+
+.page-dashboard .disbursement-tooltip {
+  background: #173242;
+  border: 1px solid rgba(148, 163, 184, .2);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .28);
+  color: #43d5d0;
+  display: grid;
+  gap: .65rem;
+  max-width: calc(100% - 1rem);
+  padding: .75rem;
+  pointer-events: none;
+  position: absolute;
+  transform: translate(-50%, calc(-100% - .75rem));
+  width: max-content;
+  z-index: 2;
+}
+
+.page-dashboard .disbursement-tooltip strong {
+  color: #e5edf8;
+  font-size: .82rem;
+}
+
+.page-dashboard .disbursement-tooltip span {
+  font-size: .8rem;
+}
+
 .page-dashboard .factor-progress {
   background: rgba(148, 163, 184, .16);
   border-radius: 99px;

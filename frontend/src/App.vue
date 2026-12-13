@@ -18,9 +18,17 @@ type NavigationIcon = 'overview' | 'dashboard' | 'report' | 'explore' | 'cohorts
 type NavigationItem = { page: NavigationPage; label: string; icon: NavigationIcon; badge?: string; primary?: boolean; menuId?: string }
 type NavigationGroup = { label: string; items: NavigationItem[] }
 
+const currentPageStorageKey = 'ai-mis.current-page'
+const pages: Page[] = ['home', 'visualization', 'loan-analysis', 'users', 'create-user', 'documents', 'menus']
+function getStoredPage(): Page {
+  const page = sessionStorage.getItem(currentPageStorageKey)
+  return pages.find(candidate => candidate === page) ?? 'home'
+}
+
 const { token, userName, roles, logout } = useAuth()
 const authenticated = ref(Boolean(token.value))
-const currentPage = ref<Page>('home')
+const currentPage = ref<Page>(getStoredPage())
+watch(currentPage, page => sessionStorage.setItem(currentPageStorageKey, page), { immediate: true })
 const sidebarCollapsed = ref(false)
 const mobileMenuOpen = ref(false)
 const isMobileViewport = ref(window.matchMedia('(max-width: 760px)').matches)
